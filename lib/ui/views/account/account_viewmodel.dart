@@ -1,3 +1,7 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
 import 'package:vital_step/Model/profile.dart';
@@ -51,13 +55,78 @@ class AccountViewModel extends BaseViewModel {
   }
 
   Future<void> contactSupport() async {
-    const phoneNumber = "916396116270"; // Vital Step support number
+    const phoneNumber = "919916387717"; // Vital Step support number
     const message = "Hello Vital Step Support, I need help with...";
-    final url = Uri.parse("https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}");
+    final url = Uri.parse(
+        "https://wa.me/$phoneNumber?text=${Uri.encodeComponent(message)}");
     try {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     } catch (e) {
       _logger.e("Could not launch WhatsApp: $e");
     }
+  }
+
+  Future<void> openTutorial() async {
+    final url = Uri.parse(
+        "https://drive.google.com/file/d/1osdagMbTrg-geKEcOsgetIH636LCfA1k/view?usp=sharing");
+    try {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } catch (e) {
+      _logger.e("Could not open tutorial: $e");
+    }
+  }
+
+  Future<void> copyAccessCode(String code) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    Fluttertoast.showToast(msg: "Patient ID copied to clipboard");
+  }
+
+  void showQrCode(String code) {
+    final context = StackedService.navigatorKey?.currentContext;
+    if (context == null) return;
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "Your Patient QR Code",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Ask your specialist to scan this",
+                style: TextStyle(color: Colors.grey, fontSize: 13),
+              ),
+              const SizedBox(height: 24),
+              QrImageView(
+                data: code,
+                version: QrVersions.auto,
+                size: 220,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                code,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 3,
+                  color: Color(0xFF1565C0),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text("Close"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

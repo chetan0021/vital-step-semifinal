@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
 import 'package:stacked_services/stacked_services.dart';
-import 'package:vital_step/Model/Device.dart';
 import 'package:vital_step/app/app.router.dart';
 import 'package:vital_step/ui/common/app_colors.dart';
 import 'package:vital_step/ui/common/ui_helpers.dart';
@@ -35,26 +34,31 @@ class AccountView extends StackedView<AccountViewModel> {
                 children: [
                   _buildProfileHeader(viewModel),
                   verticalSpaceMedium,
-                  
                   _buildSettingsGroup([
                     _buildSettingsItem(
                       icon: Icons.person_outline,
                       title: "Edit Profile",
-                      onTap: () => NavigationService().navigateToSignUpView(profile: viewModel.profile),
+                      onTap: () => NavigationService()
+                          .navigateToSignUpView(profile: viewModel.profile),
                     ),
                     _buildSettingsItem(
                       icon: Icons.watch_outlined,
                       title: "My Devices",
-                      onTap: () => NavigationService().navigateToDeviceView(showExistingDevices: true),
+                      onTap: () => NavigationService()
+                          .navigateToDeviceView(showExistingDevices: true),
                     ),
                   ]),
                   verticalSpaceMedium,
-
                   _buildSettingsGroup([
                     _buildSettingsItem(
                       icon: Icons.contact_support_outlined,
                       title: "Contact Support",
                       onTap: () => viewModel.contactSupport(),
+                    ),
+                    _buildSettingsItem(
+                      icon: Icons.play_circle_outline,
+                      title: "Tutorial on Device",
+                      onTap: () => viewModel.openTutorial(),
                     ),
                     _buildSettingsItem(
                       icon: Icons.question_answer_outlined,
@@ -63,7 +67,6 @@ class AccountView extends StackedView<AccountViewModel> {
                     ),
                   ]),
                   verticalSpaceLarge,
-
                   _buildActionButtons(viewModel),
                   verticalSpaceLarge,
                 ],
@@ -77,33 +80,127 @@ class AccountView extends StackedView<AccountViewModel> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: premiumCardDecoration,
-      child: Row(
+      child: Column(
         children: [
-          Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              color: kcSecondaryColor.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.person, size: 40, color: kcSecondaryColor),
-          ),
-          horizontalSpaceMedium,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  profile?.name ?? "User",
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          Row(
+            children: [
+              Container(
+                width: 70,
+                height: 70,
+                decoration: BoxDecoration(
+                  color: kcSecondaryColor.withOpacity(0.1),
+                  shape: BoxShape.circle,
                 ),
-                Text(
-                  profile?.email ?? "No email provided",
-                  style: const TextStyle(color: kcMediumGrey, fontSize: 14),
+                child:
+                    const Icon(Icons.person, size: 40, color: kcSecondaryColor),
+              ),
+              horizontalSpaceMedium,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      profile?.name ?? "User",
+                      style: const TextStyle(
+                          fontSize: 22, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      profile?.email ?? "No email provided",
+                      style: const TextStyle(color: kcMediumGrey, fontSize: 14),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+          if (profile?.access_code != null) ...[
+            verticalSpaceMedium,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: kcPrimaryColor.withOpacity(0.06),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: kcPrimaryColor.withOpacity(0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.badge_outlined,
+                      color: kcPrimaryColor, size: 20),
+                  horizontalSpaceSmall,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Patient ID",
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: kcMediumGrey,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          profile!.access_code!,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: kcPrimaryColor,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => viewModel.copyAccessCode(profile.access_code!),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: kcPrimaryColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.copy, size: 14, color: kcPrimaryColor),
+                          SizedBox(width: 4),
+                          Text(
+                            "Copy",
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: kcPrimaryColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            verticalSpaceSmall,
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => viewModel.showQrCode(profile!.access_code!),
+                icon: const Icon(Icons.qr_code_2, color: kcPrimaryColor),
+                label: const Text(
+                  "QR of Code",
+                  style: TextStyle(
+                      color: kcPrimaryColor, fontWeight: FontWeight.w600),
+                ),
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: kcPrimaryColor.withOpacity(0.4)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -128,7 +225,10 @@ class AccountView extends StackedView<AccountViewModel> {
     );
   }
 
-  Widget _buildSettingsItem({required IconData icon, required String title, required VoidCallback onTap}) {
+  Widget _buildSettingsItem(
+      {required IconData icon,
+      required String title,
+      required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
@@ -141,7 +241,8 @@ class AccountView extends StackedView<AccountViewModel> {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
               ),
             ),
             const Icon(Icons.chevron_right, color: kcLightGrey, size: 20),
@@ -161,11 +262,15 @@ class AccountView extends StackedView<AccountViewModel> {
             onPressed: () => viewModel.signOut(),
             style: TextButton.styleFrom(
               backgroundColor: kcBackgroundColor,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16)),
             ),
             child: const Text(
               "Log Out",
-              style: TextStyle(color: kcErrorColor, fontWeight: FontWeight.bold, fontSize: 16),
+              style: TextStyle(
+                  color: kcErrorColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16),
             ),
           ),
         ),

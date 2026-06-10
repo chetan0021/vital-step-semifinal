@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:stacked/stacked.dart';
 import 'package:vital_step/ui/common/app_colors.dart';
 
@@ -14,8 +15,18 @@ class HomeView extends StackedView<HomeViewModel> {
     HomeViewModel viewModel,
     Widget? child,
   ) {
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) {
+        if (didPop) return;
+        if (viewModel.selectedIndex != 0) {
+          viewModel.onItemTapped(0);
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
       body: viewModel.screens[viewModel.selectedIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
@@ -36,7 +47,7 @@ class HomeView extends StackedView<HomeViewModel> {
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.analytics_outlined),
-              label: 'History',
+              label: 'Assessment',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),
@@ -56,7 +67,7 @@ class HomeView extends StackedView<HomeViewModel> {
           },
         ),
       ),
-    );
+    ));
   }
 
   @override

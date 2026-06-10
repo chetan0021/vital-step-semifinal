@@ -41,14 +41,14 @@ class CreateAssessmentDialog extends StackedView<CreateAssessmentDialogModel> {
                     children: [
                       const Text(
                         "Create Assessment",
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
                       verticalSpaceMedium,
                       DropdownButtonFormField<String>(
-                        value: viewModel.selectedAssessmentType,
+                        initialValue: viewModel.selectedAssessmentType,
                         decoration: const InputDecoration(
                           labelText: 'Select Assessment Type',
                           fillColor: Color.fromARGB(33, 158, 158, 158),
@@ -80,7 +80,7 @@ class CreateAssessmentDialog extends StackedView<CreateAssessmentDialogModel> {
                       ),
                       verticalSpaceSmall,
                       DropdownButtonFormField<String>(
-                        value: viewModel.selectedPosture,
+                        initialValue: viewModel.selectedPosture,
                         decoration: const InputDecoration(
                           labelText: 'Select Posture',
                           fillColor: Color.fromARGB(33, 158, 158, 158),

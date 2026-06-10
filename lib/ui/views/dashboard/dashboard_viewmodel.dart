@@ -40,7 +40,11 @@ class DashboardViewModel extends BaseViewModel {
     setBusy(true);
     await refreshData();
     setBusy(false);
-    _pollingTimer = Timer.periodic(const Duration(seconds: 15), (_) => refreshData());
+    // Only poll if there's data — poll every 30 seconds
+    if (_allTests.isNotEmpty) {
+      _pollingTimer =
+          Timer.periodic(const Duration(seconds: 30), (_) => refreshData());
+    }
   }
 
   Future<void> refreshData() async {
@@ -59,7 +63,8 @@ class DashboardViewModel extends BaseViewModel {
 
   double _safe(String s) => double.tryParse(s) ?? 0.0;
 
-  double _avg(Test t) => (_safe(t.trial1) + _safe(t.trial2) + _safe(t.trial3)) / 3;
+  double _avg(Test t) =>
+      (_safe(t.trial1) + _safe(t.trial2) + _safe(t.trial3)) / 3;
   double _peak(Test t) => [_safe(t.trial1), _safe(t.trial2), _safe(t.trial3)]
       .reduce((a, b) => a > b ? a : b);
 
@@ -80,12 +85,16 @@ class DashboardViewModel extends BaseViewModel {
       leftPeak = left.map(_peak).reduce((a, b) => a > b ? a : b);
 
       final lcw = left.where((t) => t.createdAt.isAfter(weekStart)).toList();
-      leftCurrentWeek = lcw.isEmpty ? 0 : lcw.map(_avg).reduce((a, b) => a + b) / lcw.length;
+      leftCurrentWeek =
+          lcw.isEmpty ? 0 : lcw.map(_avg).reduce((a, b) => a + b) / lcw.length;
 
       final llw = left
-          .where((t) => t.createdAt.isAfter(lastWeekStart) && t.createdAt.isBefore(weekStart))
+          .where((t) =>
+              t.createdAt.isAfter(lastWeekStart) &&
+              t.createdAt.isBefore(weekStart))
           .toList();
-      leftLastWeek = llw.isEmpty ? 0 : llw.map(_avg).reduce((a, b) => a + b) / llw.length;
+      leftLastWeek =
+          llw.isEmpty ? 0 : llw.map(_avg).reduce((a, b) => a + b) / llw.length;
     }
 
     // ── Right ──
@@ -95,12 +104,16 @@ class DashboardViewModel extends BaseViewModel {
       rightPeak = right.map(_peak).reduce((a, b) => a > b ? a : b);
 
       final rcw = right.where((t) => t.createdAt.isAfter(weekStart)).toList();
-      rightCurrentWeek = rcw.isEmpty ? 0 : rcw.map(_avg).reduce((a, b) => a + b) / rcw.length;
+      rightCurrentWeek =
+          rcw.isEmpty ? 0 : rcw.map(_avg).reduce((a, b) => a + b) / rcw.length;
 
       final rlw = right
-          .where((t) => t.createdAt.isAfter(lastWeekStart) && t.createdAt.isBefore(weekStart))
+          .where((t) =>
+              t.createdAt.isAfter(lastWeekStart) &&
+              t.createdAt.isBefore(weekStart))
           .toList();
-      rightLastWeek = rlw.isEmpty ? 0 : rlw.map(_avg).reduce((a, b) => a + b) / rlw.length;
+      rightLastWeek =
+          rlw.isEmpty ? 0 : rlw.map(_avg).reduce((a, b) => a + b) / rlw.length;
     }
 
     // ── Posture breakdown (from real data) ──
@@ -108,17 +121,27 @@ class DashboardViewModel extends BaseViewModel {
     for (final t in _allTests) {
       postureMap.putIfAbsent(t.posture, () => []).add(_avg(t));
     }
-    postureAverages = postureMap.map((k, v) =>
-        MapEntry(k, v.reduce((a, b) => a + b) / v.length));
+    postureAverages = postureMap
+        .map((k, v) => MapEntry(k, v.reduce((a, b) => a + b) / v.length));
 
     // ── Trend sparklines (last 10) ──
     final recentLeft = left.length > 10 ? left.sublist(left.length - 10) : left;
-    final recentRight = right.length > 10 ? right.sublist(right.length - 10) : right;
-    leftSpots = recentLeft.asMap().entries.map((e) => FlSpot(e.key.toDouble(), _avg(e.value))).toList();
-    rightSpots = recentRight.asMap().entries.map((e) => FlSpot(e.key.toDouble(), _avg(e.value))).toList();
+    final recentRight =
+        right.length > 10 ? right.sublist(right.length - 10) : right;
+    leftSpots = recentLeft
+        .asMap()
+        .entries
+        .map((e) => FlSpot(e.key.toDouble(), _avg(e.value)))
+        .toList();
+    rightSpots = recentRight
+        .asMap()
+        .entries
+        .map((e) => FlSpot(e.key.toDouble(), _avg(e.value)))
+        .toList();
 
     totalTests = _allTests.length;
-    thisWeekTests = _allTests.where((t) => t.createdAt.isAfter(weekStart)).length;
+    thisWeekTests =
+        _allTests.where((t) => t.createdAt.isAfter(weekStart)).length;
   }
 
   bool get hasData => _allTests.isNotEmpty;

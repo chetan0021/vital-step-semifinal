@@ -25,7 +25,7 @@ class CompareViewModel extends BaseViewModel {
     setBusy(true);
     _allTests = await _apiCallsService.getAllUserTests();
     final profile = await _accountsService.getAccountDetails();
-    dominantHand = profile?.dominantHand ?? 'Right';
+    dominantHand = profile.dominantHand ?? 'Right';
     _compute();
     setBusy(false);
   }

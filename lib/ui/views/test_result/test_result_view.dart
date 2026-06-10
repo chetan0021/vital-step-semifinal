@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
+import 'package:stacked_services/stacked_services.dart';
+import 'package:vital_step/app/app.router.dart';
 import 'package:vital_step/ui/common/app_colors.dart';
 import 'package:vital_step/ui/common/ui_helpers.dart';
-
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vital_step/ui/common/app_colors.dart';
 import 'package:vital_step/ui/widgets/common/analysis_radar_chart.dart';
 import 'test_result_viewmodel.dart';
 
@@ -33,7 +33,10 @@ class TestResultView extends StackedView<TestResultViewModel> {
         ),
         centerTitle: true,
         leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => NavigationService().clearStackAndShow(
+            Routes.homeView,
+            arguments: const HomeViewArguments(firstPage: 1),
+          ),
           icon: const Icon(Icons.arrow_back_ios_new, color: kcDarkGreyColor, size: 20),
         ),
         actions: [
@@ -155,6 +158,12 @@ class TestResultView extends StackedView<TestResultViewModel> {
   }
 
   Widget _buildTrialsCard(dynamic test) {
+    // Format trial values to 2 decimal places
+    String fmt(dynamic val) {
+      final d = double.tryParse(val?.toString() ?? '');
+      return d != null ? d.toStringAsFixed(2) : (val?.toString() ?? '-');
+    }
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: premiumCardDecoration,
@@ -162,11 +171,11 @@ class TestResultView extends StackedView<TestResultViewModel> {
         children: [
           _buildResultRow("Posture", test.posture, isPrimary: true),
           const Padding(padding: EdgeInsets.symmetric(vertical: 16), child: Divider(height: 1, color: kcLightGrey)),
-          _buildResultRow("Trial 1", "${test.trial1} Kg"),
+          _buildResultRow("Trial 1", "${fmt(test.trial1)} Kg"),
           verticalSpaceSmall,
-          _buildResultRow("Trial 2", "${test.trial2} Kg"),
+          _buildResultRow("Trial 2", "${fmt(test.trial2)} Kg"),
           verticalSpaceSmall,
-          _buildResultRow("Trial 3", "${test.trial3} Kg"),
+          _buildResultRow("Trial 3", "${fmt(test.trial3)} Kg"),
         ],
       ),
     );
@@ -177,7 +186,7 @@ class TestResultView extends StackedView<TestResultViewModel> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: TextStyle(color: kcMediumGrey, fontSize: 14, fontWeight: isPrimary ? FontWeight.w600 : FontWeight.normal)),
-        Text(val, style: TextStyle(fontWeight: FontWeight.bold, color: kcDarkGreyColor, fontSize: 15)),
+        Text(val, style: const TextStyle(fontWeight: FontWeight.bold, color: kcDarkGreyColor, fontSize: 15)),
       ],
     );
   }
@@ -187,7 +196,7 @@ class TestResultView extends StackedView<TestResultViewModel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text("Recommended Guidance", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: kcDarkGreyColor)),
+        const Text("AI Recommended Guidance", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: kcDarkGreyColor)),
         verticalSpaceSmall,
         ...tips.map((tip) => Container(
               margin: const EdgeInsets.only(bottom: 12),

@@ -33,6 +33,8 @@ import 'package:vital_step/ui/views/home_tab_specialist/home_tab_specialist_view
 import 'package:vital_step/ui/views/account_specialist/account_specialist_view.dart';
 import 'package:vital_step/ui/dialogs/add_patient/add_patient_dialog.dart';
 import 'package:vital_step/services/specialist_service.dart';
+import 'package:vital_step/services/device_selection_service.dart';
+import 'package:vital_step/services/connection_manager_service.dart';
 import 'package:vital_step/ui/dialogs/create_assessment/create_assessment_dialog.dart';
 import 'package:vital_step/ui/dialogs/add_comment/add_comment_dialog.dart';
 import 'package:vital_step/ui/views/sign_up_specialist/sign_up_specialist_view.dart';
@@ -77,6 +79,8 @@ import 'package:vital_step/ui/views/compare/compare_view.dart';
     LazySingleton(classType: ApiCallsService),
     LazySingleton(classType: NotificationsService),
     LazySingleton(classType: SpecialistService),
+    LazySingleton(classType: DeviceSelectionService),
+    LazySingleton(classType: ConnectionManagerService),
 // @stacked-service
   ],
   bottomsheets: [

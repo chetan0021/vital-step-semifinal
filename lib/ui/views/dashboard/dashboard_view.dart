@@ -69,7 +69,7 @@ class DashboardView extends StackedView<DashboardViewModel> {
       children: [
         _buildStatTile("Total Tests", "${viewModel.totalTests}", kcSecondaryColor),
         horizontalSpaceSmall,
-        _buildStatTile("This Week", "${viewModel.thisWeekTests}", kcPrimaryColor),
+        _buildStatTile("Number of Tests", "${viewModel.thisWeekTests}", kcPrimaryColor),
       ],
     );
   }
@@ -98,31 +98,51 @@ class DashboardView extends StackedView<DashboardViewModel> {
       decoration: premiumCardDecoration,
       child: LineChart(
         LineChartData(
-          gridData: FlGridData(show: false),
+          gridData: const FlGridData(show: false),
           titlesData: FlTitlesData(
             leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 30, getTitlesWidget: (v, m) => Text(v.toInt().toString(), style: const TextStyle(fontSize: 10, color: kcMediumGrey)))),
-            bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            bottomTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           ),
           borderData: FlBorderData(show: false),
+          lineTouchData: LineTouchData(
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipColor: (_) => Colors.white,
+              tooltipBorder: BorderSide(color: Colors.grey.shade200),
+              getTooltipItems: (touchedSpots) => touchedSpots.map((spot) {
+                // barIndex 0 = right hand (green), barIndex 1 = left hand (blue)
+                final isRight = spot.barIndex == 0;
+                return LineTooltipItem(
+                  '${spot.y.toStringAsFixed(2)} Kg',
+                  TextStyle(
+                    color: isRight ? kcPrimaryColor : kcSecondaryColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
           lineBarsData: [
-            if (viewModel.leftSpots.isNotEmpty)
-              LineChartBarData(
-                spots: viewModel.leftSpots,
-                isCurved: true,
-                color: kcSecondaryColor,
-                barWidth: 3,
-                dotData: FlDotData(show: false),
-                belowBarData: BarAreaData(show: true, color: kcSecondaryColor.withOpacity(0.05)),
-              ),
+            // Right hand first (blue - kcSecondaryColor)
             if (viewModel.rightSpots.isNotEmpty)
               LineChartBarData(
                 spots: viewModel.rightSpots,
                 isCurved: true,
+                color: kcSecondaryColor,
+                barWidth: 3,
+                dotData: const FlDotData(show: false),
+                belowBarData: BarAreaData(show: true, color: kcSecondaryColor.withOpacity(0.05)),
+              ),
+            // Left hand second (green/teal - kcPrimaryColor)
+            if (viewModel.leftSpots.isNotEmpty)
+              LineChartBarData(
+                spots: viewModel.leftSpots,
+                isCurved: true,
                 color: kcPrimaryColor,
                 barWidth: 3,
-                dotData: FlDotData(show: false),
+                dotData: const FlDotData(show: false),
                 belowBarData: BarAreaData(show: true, color: kcPrimaryColor.withOpacity(0.05)),
               ),
           ],
@@ -147,12 +167,20 @@ class DashboardView extends StackedView<DashboardViewModel> {
 
   Widget _buildWeeklyRow(String hand, double current, double last, Color color) {
     bool improved = current >= last;
+    final isLeft = hand == "Left Hand";
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle),
-          child: Icon(Icons.back_hand, color: color, size: 20),
+          child: Transform(
+            alignment: Alignment.center,
+            // Mirror horizontally for left hand so they face opposite directions
+            transform: isLeft
+                ? (Matrix4.identity()..scale(-1.0, 1.0))
+                : Matrix4.identity(),
+            child: Icon(Icons.back_hand, color: color, size: 20),
+          ),
         ),
         horizontalSpaceSmall,
         Expanded(
@@ -191,15 +219,15 @@ class DashboardView extends StackedView<DashboardViewModel> {
   }
 
   Widget _buildEmpty() {
-    return Center(
+    return const Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.insert_chart_outlined, size: 80, color: kcLightGrey),
+          Icon(Icons.insert_chart_outlined, size: 80, color: kcLightGrey),
           verticalSpaceMedium,
-          const Text("No Trends Yet", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kcDarkGreyColor)),
+          Text("No Trends Yet", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: kcDarkGreyColor)),
           verticalSpaceSmall,
-          const Text("Keep testing to see your progress analysis.", textAlign: TextAlign.center, style: TextStyle(color: kcMediumGrey)),
+          Text("Keep testing to see your progress analysis.", textAlign: TextAlign.center, style: TextStyle(color: kcMediumGrey)),
         ],
       ),
     );
@@ -214,18 +242,11 @@ class DashboardView extends StackedView<DashboardViewModel> {
       ),
       child: Column(
         children: vm.postureAverages.entries.map((e) {
-          final idx = vm.postureAverages.keys.toList().indexOf(e.key);
-          final colors = [kcPrimaryColor, kcSecondaryColor, kcSuccessColor, Colors.orange, Colors.purple];
-          final color = colors[idx % colors.length];
           return ListTile(
-            leading: CircleAvatar(
-              radius: 8,
-              backgroundColor: color,
-            ),
             title: Text(e.key,
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: kcDarkGreyColor)),
             trailing: Text("${e.value.toStringAsFixed(1)} Kg",
-                style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+                style: const TextStyle(color: kcDarkGreyColor, fontWeight: FontWeight.bold)),
           );
         }).toList(),
       ),

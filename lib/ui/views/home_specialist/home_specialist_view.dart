@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:stacked/stacked.dart';
 import 'package:vital_step/ui/common/app_colors.dart';
 
@@ -13,8 +14,18 @@ class HomeSpecialistView extends StackedView<HomeSpecialistViewModel> {
     HomeSpecialistViewModel viewModel,
     Widget? child,
   ) {
-    return Scaffold(
-      backgroundColor: Colors.white,
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (didPop) {
+        if (didPop) return;
+        if (viewModel.selectedIndex != 0) {
+          viewModel.onItemTapped(0);
+        } else {
+          SystemNavigator.pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
       body: viewModel.screens[viewModel.selectedIndex],
       bottomNavigationBar: Container(
         padding: const EdgeInsets.only(bottom: 10),
@@ -60,7 +71,7 @@ class HomeSpecialistView extends StackedView<HomeSpecialistViewModel> {
           },
         ),
       ),
-    );
+    ));
   }
 
   @override

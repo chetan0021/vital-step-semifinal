@@ -4,7 +4,6 @@ import 'package:vital_step/app/app.locator.dart';
 import 'package:vital_step/services/api_calls_service.dart';
 import 'package:vital_step/services/analysis_service.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:vital_step/ui/widgets/common/analysis_radar_chart.dart';
 
 class TestResultViewModel extends BaseViewModel {
   late Future<Test?> testFuture;

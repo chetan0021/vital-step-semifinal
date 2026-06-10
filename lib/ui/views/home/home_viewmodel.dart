@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:vital_step/app/app.bottomsheets.dart';
-import 'package:vital_step/app/app.dialogs.dart';
-import 'package:vital_step/app/app.locator.dart';
-import 'package:vital_step/ui/common/app_strings.dart';
 import 'package:stacked/stacked.dart';
-import 'package:stacked_services/stacked_services.dart';
 import 'package:vital_step/ui/views/account/account_view.dart';
 import 'package:vital_step/ui/views/assesment/assesment_view.dart';
 import 'package:vital_step/ui/views/home_tab/home_tab_view.dart';

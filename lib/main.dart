@@ -10,8 +10,8 @@ import 'package:vital_step/app/app.dialogs.dart';
 import 'package:vital_step/app/app.locator.dart';
 import 'package:vital_step/app/app.router.dart';
 import 'package:stacked_services/stacked_services.dart';
+import 'package:vital_step/services/device_selection_service.dart';
 import 'package:vital_step/services/notifications_service.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -44,6 +44,11 @@ Future<void> main() async {
   );
   setupBottomSheetUi();
   await GetStorage.init();
+  
+  // Initialize DeviceSelectionService
+  final deviceSelectionService = locator<DeviceSelectionService>();
+  await deviceSelectionService.initialize();
+  
   const AndroidInitializationSettings initializationSettingsAndroid =
       AndroidInitializationSettings("app_icon");
 
@@ -82,6 +87,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      debugShowCheckedModeBanner: false,
       initialRoute: initialRoute,
       theme: _buildTheme(context),
       onGenerateRoute: StackedRouter().onGenerateRoute,
@@ -95,7 +101,7 @@ class MainApp extends StatelessWidget {
   ThemeData _buildTheme(BuildContext context) {
     try {
       return ThemeData(
-        textTheme: GoogleFonts.outfitTextTheme(Theme.of(context).textTheme),
+        textTheme: Theme.of(context).textTheme,
         primaryColor: const Color(0xFF1E88E5),
       );
     } catch (e) {

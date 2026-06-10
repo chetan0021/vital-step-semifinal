@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:stacked/stacked.dart';
-import 'package:stacked_services/stacked_services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:vital_step/Model/accounts.dart';
-import 'package:vital_step/app/app.router.dart';
-
 import 'package:vital_step/ui/common/app_colors.dart';
 import 'package:vital_step/ui/common/ui_helpers.dart';
-import 'package:vital_step/ui/widgets/common/glass_card.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'home_tab_viewmodel.dart';
 
 class HomeTabView extends StackedView<HomeTabViewModel> {
@@ -126,22 +121,7 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
           ),
         ),
       ),
-      actions: [
-        Padding(
-          padding: const EdgeInsets.only(right: 20, top: 8),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)),
-            child: Row(
-              children: [
-                const Icon(Icons.local_fire_department, color: Colors.orange, size: 20),
-                const SizedBox(width: 4),
-                Text("${vm.streak}d", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-        ),
-      ],
+      actions: [],
     );
   }
 
@@ -168,7 +148,7 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
           title: "Right Hand",
           value: vm.rightHandStrength,
           trend: vm.rightHandValue,
-          color: kcAccentColor,
+          color: kcPrimaryColor,
           onTap: () => vm.startHandTest("Right"),
         ),
       ],
@@ -189,16 +169,15 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: color, // solid color background
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: color.withOpacity(0.06),
+                color: color.withOpacity(0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
             ],
-            border: Border.all(color: color.withOpacity(0.05), width: 1),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,26 +185,26 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(title, style: const TextStyle(color: kcMediumGrey, fontWeight: FontWeight.w600, fontSize: 13)),
-                  Icon(Icons.arrow_forward_ios, size: 10, color: color.withOpacity(0.5)),
+                  Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                  const Icon(Icons.arrow_forward_ios, size: 10, color: Colors.white70),
                 ],
               ),
               verticalSpaceSmall,
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: kcDarkGreyColor, letterSpacing: -1)),
+                  Text(value, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: -1)),
                   const Padding(
                     padding: EdgeInsets.only(bottom: 4, left: 4),
-                    child: Text("kg", style: TextStyle(color: kcMediumGrey, fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Text("kg", style: TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
               verticalSpaceSmall,
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(color: color.withOpacity(0.08), borderRadius: BorderRadius.circular(12)),
-                child: Text(trend, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(12)),
+                child: Text(trend, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -243,7 +222,7 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
       crossAxisSpacing: 16,
       children: [
         _buildToolIconCard("Analysis", Icons.analytics_outlined, Colors.purple, () => vm.navigateToAnalysis()),
-        _buildToolIconCard("History", Icons.history_rounded, Colors.orange, () => NavigationService().navigateTo(Routes.assesmentView)),
+        _buildToolIconCard("Take Test", Icons.add_circle_outline_rounded, kcPrimaryColor, () => vm.createNewTest()),
         _buildToolIconCard("Compare", Icons.compare_arrows_rounded, Colors.blue, () => vm.navigateToCompare()),
       ],
     );
@@ -359,11 +338,11 @@ class HomeTabView extends StackedView<HomeTabViewModel> {
             image: AssetImage("assets/$thumbNail.png"),
             fit: BoxFit.cover,
           ),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Colors.black12,
               blurRadius: 10,
-              offset: const Offset(0, 4),
+              offset: Offset(0, 4),
             )
           ],
         ),
